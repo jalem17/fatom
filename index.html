@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فطومتي الحلوة</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;700;900&display=swap');
+        
+        .font-poetry { font-family: 'Amiri', serif; }
+        .font-cairo { font-family: 'Cairo', sans-serif; }
+
+        body { margin: 0; overflow-x: hidden; }
+
+        @keyframes float-complex {
+          0% { transform: translateY(110vh) translateX(0) scale(0.5) rotate(0deg); opacity: 0; }
+          20% { opacity: var(--target-opacity); }
+          50% { transform: translateY(50vh) translateX(20px) scale(1.2) rotate(180deg); }
+          80% { opacity: var(--target-opacity); }
+          100% { transform: translateY(-20vh) translateX(-20px) scale(0.8) rotate(360deg); opacity: 0; }
+        }
+        
+        .particle {
+          position: absolute;
+          bottom: -50px;
+          animation: float-complex linear infinite;
+          z-index: 0;
+        }
+
+        @keyframes sway-gentle {
+          0%, 100% { transform: rotate(-2deg) translateY(0); }
+          50% { transform: rotate(2deg) translateY(-15px); }
+        }
+        .img-sway { animation: sway-gentle 6s ease-in-out infinite; }
+
+        @keyframes breathe {
+          0%, 100% { transform: scale(1) translateY(0); box-shadow: 0 10px 25px rgba(255,105,180,0.2); }
+          50% { transform: scale(1.03) translateY(-5px); box-shadow: 0 20px 35px rgba(255,105,180,0.4); }
+        }
+        .img-breathe { animation: breathe 4s ease-in-out infinite; }
+
+        @keyframes float-tilt {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          25% { transform: translateY(-10px) rotate(1deg); }
+          75% { transform: translateY(10px) rotate(-1deg); }
+        }
+        .img-float { animation: float-tilt 5s ease-in-out infinite; }
+
+        @keyframes text-shimmer {
+          0% { background-position: -200% center; }
+          100% { background-position: 200% center; }
+        }
+        .text-shimmer {
+          background: linear-gradient(to right, #d53f8c 20%, #ffb6c1 40%, #ffb6c1 60%, #d53f8c 80%);
+          background-size: 200% auto;
+          color: #000;
+          background-clip: text;
+          text-fill-color: transparent;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: text-shimmer 3s linear infinite;
+        }
+
+        .glass-card {
+          background: rgba(255, 255, 255, 0.4);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 2px solid rgba(255, 255, 255, 0.8);
+          box-shadow: 0 8px 32px 0 rgba(255, 182, 193, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const Heart = ({ className, fill, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={fill || "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            </svg>
+        );
+        const Sparkles = ({ className, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/>
+            </svg>
+        );
+        const Star = ({ className, fill, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={fill || "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+            </svg>
+        );
+        const Cloud = ({ className, fill, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill={fill || "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+            </svg>
+        );
+        const Flower2 = ({ className, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <path d="M12 5a3 3 0 1 1-3 3m3-3a3 3 0 1 0 3 3m-3-3v14m0-14a3 3 0 1 0-3-3m3 3a3 3 0 1 1 3-3m-3 3c-.5 0-1-.2-1.4-.5l-2.2-2.2m3.6 2.7c.5 0 1-.2 1.4-.5l2.2-2.2m-3.6 2.7c0 .5.2 1 .5 1.4l2.2 2.2m-2.7-3.6c0 .5-.2 1-.5 1.4l-2.2 2.2"/>
+            </svg>
+        );
+        const Crown = ({ className, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>
+            </svg>
+        );
+        const MusicIcon = ({ className, style }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} style={style}>
+                <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+            </svg>
+        );
+
+        const App = () => {
+          const [mounted, setMounted] = useState(false);
+          const [showPoem, setShowPoem] = useState(false);
+          const [particles, setParticles] = useState([]);
+          const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+          const [typedText, setTypedText] = useState('');
+          const [isPlaying, setIsPlaying] = useState(false);
+          const audioRef = useRef(null);
+          
+          const secretMessage = "يا فطومتي الحلوة.. 🎀\nأنتِ لستِ مجرد شخص، أنتِ شعور بالدفء وملاذ من كل ضيق.\nضحكتكِ قادرة على إضاءة مدينة كاملة في ليلة مظلمة.\nكوني سعيدة ومبتسمة دائماً، لأن حزنكِ يطفئ نور العالم.\nأحبكِ بحجم السماء وما فيها! 💖✨";
+
+          useEffect(() => {
+            setMounted(true);
+            
+            const newParticles = Array.from({ length: 35 }).map((_, i) => {
+              const types = ['heart', 'star', 'cloud'];
+              return {
+                id: i,
+                type: types[Math.floor(Math.random() * types.length)],
+                left: `${Math.random() * 100}%`,
+                animationDuration: `${Math.random() * 8 + 5}s`,
+                animationDelay: `${Math.random() * 5}s`,
+                size: Math.random() * 25 + 10,
+                opacity: Math.random() * 0.5 + 0.3
+              };
+            });
+            setParticles(newParticles);
+
+            const handleMouseMove = (e) => {
+              setMousePos({ x: e.clientX, y: e.clientY });
+            };
+            window.addEventListener('mousemove', handleMouseMove);
+
+            const playAudio = () => {
+              if (audioRef.current && !isPlaying) {
+                  const playPromise = audioRef.current.play();
+                  if (playPromise !== undefined) {
+                      playPromise.then(() => {
+                          setIsPlaying(true);
+                      }).catch(error => {
+                          console.log("Waiting for user interaction to play audio");
+                      });
+                  }
+              }
+            };
+
+            playAudio();
+
+            const userInteractionEvents = ['click', 'touchstart', 'scroll', 'mousemove'];
+            const forcePlayOnInteraction = () => {
+                playAudio();
+                userInteractionEvents.forEach(evt => window.removeEventListener(evt, forcePlayOnInteraction));
+            };
+
+            userInteractionEvents.forEach(evt => window.addEventListener(evt, forcePlayOnInteraction));
+
+            return () => {
+                window.removeEventListener('mousemove', handleMouseMove);
+                userInteractionEvents.forEach(evt => window.removeEventListener(evt, forcePlayOnInteraction));
+            };
+          }, [isPlaying]);
+
+          useEffect(() => {
+            if (showPoem) {
+              let i = 0;
+              setTypedText('');
+              const intervalId = setInterval(() => {
+                setTypedText(secretMessage.slice(0, i));
+                i++;
+                if (i > secretMessage.length) clearInterval(intervalId);
+              }, 50);
+              return () => clearInterval(intervalId);
+            } else {
+              setTypedText('');
+            }
+          }, [showPoem]);
+
+          if (!mounted) return null;
+
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-[#fff0f5] via-[#ffe4e1] to-[#fff0f5] text-[#8b5a65] font-sans overflow-hidden relative selection:bg-pink-400 selection:text-white cursor-none">
+              
+              <audio ref={audioRef} autoPlay loop crossOrigin="anonymous">
+                  <source src="./ssstik.io_1776197826912.mp3" type="audio/mpeg" />
+              </audio>
+
+              <div 
+                className="fixed pointer-events-none z-50 flex items-center justify-center mix-blend-multiply"
+                style={{ 
+                  left: mousePos.x - 10, 
+                  top: mousePos.y - 10,
+                  transition: 'left 0.1s ease-out, top 0.1s ease-out'
+                }}
+              >
+                <div className="w-5 h-5 bg-pink-400 rounded-full opacity-50 blur-[2px] animate-ping absolute"></div>
+                <Heart className="w-6 h-6 text-pink-500 drop-shadow-md animate-pulse" fill="#ff69b4" />
+              </div>
+
+              {particles.map((p) => {
+                const style = {
+                  left: p.left,
+                  animationDuration: p.animationDuration,
+                  animationDelay: p.animationDelay,
+                  width: `${p.size}px`,
+                  height: `${p.size}px`,
+                  '--target-opacity': p.opacity
+                };
+                
+                return (
+                  <div key={p.id} className="particle text-pink-300" style={style}>
+                    {p.type === 'heart' && <Heart fill="#ffb6c1" className="w-full h-full" />}
+                    {p.type === 'star' && <Star fill="#ffdf00" className="w-full h-full text-yellow-300" />}
+                    {p.type === 'cloud' && <Cloud fill="#ffffff" className="w-full h-full text-white opacity-80" />}
+                  </div>
+                );
+              })}
+
+              <div className="relative z-10 container mx-auto px-4 py-16 flex flex-col items-center">
+                
+                <header className="text-center mb-20 relative pt-10">
+                  <div className="absolute -top-10 -right-10 animate-spin" style={{ animationDuration: '15s' }}>
+                    <Flower2 className="w-20 h-20 text-pink-200 opacity-50" />
+                  </div>
+                  
+                  <div className="inline-flex items-center justify-center space-x-4 mb-4 rtl:space-x-reverse relative">
+                    <Crown className="absolute -top-8 left-1/2 transform -translate-x-1/2 w-12 h-12 text-yellow-400 animate-bounce drop-shadow-lg" />
+                    <Sparkles className="text-pink-400 w-10 h-10 animate-pulse" />
+                    <h1 className="text-6xl md:text-8xl font-cairo font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-400 to-pink-500 drop-shadow-xl text-shimmer">
+                      فطومتي
+                    </h1>
+                    <Sparkles className="text-pink-400 w-10 h-10 animate-pulse" />
+                  </div>
+                  <p className="text-2xl md:text-3xl font-poetry text-pink-600 mt-4 font-bold drop-shadow-sm">
+                    يا قطعة سكر ذابت في تفاصيل أيامي 🍬☁️
+                  </p>
+                </header>
+
+                <section className="max-w-3xl text-center glass-card p-10 rounded-[3rem] mb-20 relative overflow-hidden group">
+                  <div className="absolute top-0 left-0 w-full h-full bg-gradient-to-b from-white/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700"></div>
+                  <p className="text-3xl font-poetry leading-loose text-pink-900 relative z-10">
+                    "في ضحكة <span className="text-rose-500 font-bold">فطوم</span> يولد الفرح، وفي عينيها تختبئ أسرار الجمال.
+                    كأنها غيمة وردية تمطر حباً ورقة على كل من حولها. 
+                    أنتِ لستِ مجرد صدفة، أنتِ أجمل ما كُتب في كتاب حياتي."
+                  </p>
+                </section>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10 w-full max-w-6xl mb-24">
+                  
+                  <div className="relative rounded-[2.5rem] overflow-hidden border-8 border-white/80 img-sway glass-card">
+                    <img 
+                      src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdml5OG5xcGs0aXdpYmZkNWQyYjkzbms3ZWRpajhpdmkzc2VlcW1vMyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/901mxGLGQN2PyCQpoc/giphy.gif" 
+                      alt="قطة لطيفة متحركة" 
+                      className="w-full h-72 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-pink-500/90 via-pink-300/40 to-transparent flex items-end justify-center p-6">
+                      <div className="bg-white/30 backdrop-blur-md px-6 py-2 rounded-full border border-white/50 animate-bounce" style={{ animationDuration: '3s' }}>
+                        <p className="font-cairo text-white text-2xl font-bold drop-shadow-md">لطيفة كالقمر 🌙</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative rounded-[2.5rem] overflow-hidden border-8 border-white/80 img-breathe glass-card md:-translate-y-8">
+                    <img 
+                      src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExb2F5MXF2MG5xajRkanA4aTdiOWticm91amM3aGs4NDFiZjRjMXFsMCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/LikUc1gkORf5m/giphy.gif" 
+                      alt="ورود تتنفس" 
+                      className="w-full h-80 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-rose-500/90 via-rose-300/40 to-transparent flex items-end justify-center p-6">
+                      <div className="bg-white/30 backdrop-blur-md px-6 py-2 rounded-full border border-white/50 animate-pulse">
+                        <p className="font-cairo text-white text-3xl font-black drop-shadow-md">فطومتي أنا 🌸</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative rounded-[2.5rem] overflow-hidden border-8 border-white/80 img-float glass-card">
+                    <img 
+                      src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbWFhOGRvZDNtMnRkOXN6dnpiZXNraWQ0YmUyZ3llbTltZGF4OG1tbyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Uiujny6Aqrg40/giphy.gif" 
+                      alt="غيوم حالمة" 
+                      className="w-full h-72 object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-purple-500/90 via-purple-300/40 to-transparent flex items-end justify-center p-6">
+                      <div className="bg-white/30 backdrop-blur-md px-6 py-2 rounded-full border border-white/50 img-sway">
+                        <p className="font-cairo text-white text-2xl font-bold drop-shadow-md">حالمة كالنجوم ✨</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="text-center mb-20 w-full max-w-2xl">
+                  <button 
+                    onClick={() => setShowPoem(true)}
+                    className={`relative group overflow-hidden bg-white/80 backdrop-blur-md text-pink-600 font-cairo font-black text-2xl py-5 px-12 rounded-full flex items-center justify-center space-x-4 rtl:space-x-reverse transition-all transform hover:scale-110 shadow-[0_0_40px_rgba(255,182,193,0.6)] hover:shadow-[0_0_60px_rgba(255,105,180,0.8)] mx-auto ${showPoem ? 'hidden' : 'flex'}`}
+                  >
+                    <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-pink-100 to-rose-100 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                    <Star className="w-8 h-8 relative z-10 animate-spin" style={{ animationDuration: '4s' }} />
+                    <span className="relative z-10">رسالة سرية لفطومتي 💌</span>
+                    <Heart className="w-8 h-8 fill-current relative z-10 animate-ping" style={{ animationDuration: '2s' }} />
+                  </button>
+
+                  <div className={`transition-all duration-1000 ease-in-out w-full ${showPoem ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 hidden'}`}>
+                    <div className="glass-card p-10 rounded-[3rem] relative">
+                      <MusicIcon className="absolute top-6 left-6 text-pink-400 w-8 h-8 animate-bounce" />
+                      <Heart className="absolute top-6 right-6 text-pink-400 w-8 h-8 animate-pulse fill-pink-300" />
+                      
+                      <p className="font-poetry text-3xl text-pink-800 leading-[2.5] whitespace-pre-line min-h-[250px] text-right" dir="rtl">
+                        {typedText}
+                        <span className="animate-pulse inline-block w-1 h-8 bg-pink-500 mr-2 align-middle"></span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+              
+              <div className="h-6 w-full bg-gradient-to-r from-pink-300 via-rose-300 to-pink-300 absolute bottom-0 shadow-[0_-10px_30px_rgba(255,182,193,0.5)]"></div>
+            </div>
+          );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
